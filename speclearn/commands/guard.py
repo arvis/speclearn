@@ -3,11 +3,19 @@ from typing import Literal
 
 import typer
 from rich.panel import Panel
+from rich.table import Table
 
 from speclearn.config import IntentType
 from speclearn.guards.wizard import run_guard_wizard
 from speclearn.output import console
 from speclearn.state import is_guard_complete, load_state, save_state
+
+_INTENT_CHOICES: dict[str, tuple[str, IntentType]] = {
+    "1": ("Product — building for real users", "product"),
+    "2": ("Portfolio — demonstrating skills", "portfolio"),
+    "3": ("Learning — practicing a framework", "learning"),
+    "4": ("Fun — side project, no stakes", "fun"),
+}
 
 WarningLevel = Literal["none", "soft", "hard"]
 
@@ -86,12 +94,28 @@ def guard(
         if confirm != "y":
             raise typer.Exit(0)
 
-    settings_path = run_guard_wizard("product", project_dir)
+    intent_table = Table(title="Project intent", show_header=True, header_style="bold blue")
+    intent_table.add_column("#", style="bold")
+    intent_table.add_column("Intent")
+    for key, (desc, _) in _INTENT_CHOICES.items():
+        intent_table.add_row(key, desc)
+    console.print(intent_table)
+
+    intent_value: IntentType | None = None
+    while intent_value is None:
+        choice = typer.prompt("Choose intent [1-4]").strip()
+        if choice in _INTENT_CHOICES:
+            intent_value = _INTENT_CHOICES[choice][1]
+        else:
+            typer.echo("Invalid. Enter 1, 2, 3, or 4.")
+
+    settings_path = run_guard_wizard(intent_value, project_dir)
     console.print(f"[green]Settings written to {settings_path}[/green]")
 
     spec_dir.mkdir(parents=True, exist_ok=True)
     state = load_state(state_path)
     state.guard_completed = True
+    state.guard_intent = intent_value
     save_state(state, state_path)
     console.print(
         Panel(

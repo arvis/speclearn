@@ -13,6 +13,12 @@ planning → spec → guarded implementation → phase-gated
 development. The spec is the mechanism. Learning is
 the product.
 
+A key teaching goal is token discipline: writing tight
+idea.md files, using --lean mode when appropriate, and
+understanding that concise, well-scoped prompts produce
+better output at lower cost than verbose ones. speclearn
+teaches prompt economics alongside coding discipline.
+
 Primary audience: junior to mid-level developers
 adopting Claude Code for the first time, or developers
 who have had bad experiences with agentic coding tools.
@@ -625,3 +631,7 @@ A task is done when:
   version changes
 - Role system depends on LLM quality — roles must have
   fallback behavior if LLM gives vague non-answers
+- `ClaudeProvider` has no httpx timeout — a slow or dropped
+  connection hangs the CLI indefinitely with no feedback.
+  Fix: add `timeout=30.0` to the `httpx.Client()` call in
+  `providers/claude.py` before public release. Post-MVP.

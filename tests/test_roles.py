@@ -1,7 +1,7 @@
 from pathlib import Path
 from unittest.mock import MagicMock
 
-from speclearn.roles.base import RoleResult
+from speclearn.roles.base import RoleResult, parse_verdict
 from speclearn.roles.portfolio import PortfolioRole
 
 
@@ -68,6 +68,38 @@ def test_security_role_skipped_for_fun() -> None:
 
     fun_roles = ROLE_MATRIX["fun"]
     assert SecurityRole not in fun_roles
+
+
+def test_parse_verdict_cleared_on_its_own_line() -> None:
+    assert parse_verdict("Here is my review.\n\nCLEARED\n\nYour idea is solid.") == "cleared"
+
+
+def test_parse_verdict_blocked_on_its_own_line() -> None:
+    assert parse_verdict("BLOCKED\n\nYou cannot defend your assumption.") == "blocked"
+
+
+def test_parse_verdict_challenged_on_its_own_line() -> None:
+    assert parse_verdict("CHALLENGED\n\nYour differentiation is weak.") == "challenged"
+
+
+def test_parse_verdict_does_not_match_word_embedded_in_text() -> None:
+    # "blocked" and "challenged" appear in prose but NOT as standalone lines
+    response = (
+        "Your assumption could be challenged by competitors.\n"
+        "The idea is not blocked by prior art.\n"
+        "Cleared is a high bar."
+    )
+    assert parse_verdict(response) == "cleared"
+
+
+def test_parse_verdict_defaults_to_cleared_when_no_verdict_line() -> None:
+    response = "This project looks interesting. No verdict word on its own line."
+    assert parse_verdict(response) == "cleared"
+
+
+def test_parse_verdict_case_insensitive() -> None:
+    assert parse_verdict("Blocked\nYou should rethink this.") == "blocked"
+    assert parse_verdict("challenged\nWeak differentiation.") == "challenged"
 
 
 def test_role_results_saved_to_json(tmp_path: Path) -> None:

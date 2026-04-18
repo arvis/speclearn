@@ -19,11 +19,14 @@ class RoleResult:
 
 
 def parse_verdict(response: str) -> Verdict:
-    text = response.lower()
-    if "blocked" in text:
-        return "blocked"
-    if "challenged" in text:
-        return "challenged"
+    for line in response.splitlines():
+        word = line.strip().upper()
+        if word == "BLOCKED":
+            return "blocked"
+        if word == "CHALLENGED":
+            return "challenged"
+        if word == "CLEARED":
+            return "cleared"
     return "cleared"
 
 

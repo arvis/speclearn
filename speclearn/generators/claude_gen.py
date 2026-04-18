@@ -16,7 +16,7 @@ def generate_claude_md(
 ## What this project is
 {first_para}
 
-## Commands
+## Stack rules
 {rules}
 
 ## Non-negotiable rules
@@ -30,8 +30,9 @@ def generate_claude_md(
 - Commit at the end of every phase
 
 ## Current phase
-Phase 1 — start here.
-Read .speclearn/phases/phase_1.md before opening a session.
+Start at Phase 1. As you progress, check `.speclearn/state.json` for the
+`current_phase` value and read `.speclearn/phases/phase_<N>.md` before
+opening each session.
 
 ## Context window hygiene
 This file is what Claude reads at the start of every session.

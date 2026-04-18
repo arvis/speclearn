@@ -63,3 +63,32 @@ def test_invalid_intent_choice_handled_gracefully(tmp_path: Path) -> None:
         input="99\n4\nACCEPT\n",
     )
     assert "Traceback" not in result.output
+
+
+def test_plan_creates_idea_md_template_when_missing(tmp_path: Path) -> None:
+    result = runner.invoke(
+        app,
+        ["plan", "--project-dir", str(tmp_path)],
+        input="4\nACCEPT\n",
+    )
+    idea_path = tmp_path / ".speclearn" / "idea.md"
+    assert idea_path.exists(), f"idea.md not created. Output: {result.output}"
+    content = idea_path.read_text()
+    assert "What are you building" in content
+
+
+def test_plan_uses_guard_intent_from_state(tmp_path: Path) -> None:
+    from speclearn.state import SpeclearnState, save_state
+
+    spec_dir = tmp_path / ".speclearn"
+    spec_dir.mkdir()
+    save_state(
+        SpeclearnState(guard_completed=True, guard_intent="fun"),
+        spec_dir / "state.json",
+    )
+    result = runner.invoke(
+        app,
+        ["plan", "--project-dir", str(tmp_path)],
+        input="",
+    )
+    assert "fun" in result.output.lower()

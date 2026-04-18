@@ -4,10 +4,11 @@ from dataclasses import asdict
 from pathlib import Path
 
 import typer
+from jinja2 import Environment, PackageLoader
 from rich.table import Table
 
 from speclearn.commands.guard import check_guard_status, show_guard_warning
-from speclearn.config import SpeclearnConfig, config_exists, save_config
+from speclearn.config import IntentType, SpeclearnConfig, config_exists, save_config
 from speclearn.output import console, print_role_result
 from speclearn.providers.base import BaseProvider
 from speclearn.roles.architect import ArchitectRole
@@ -55,10 +56,19 @@ def _prompt_user_response(role_name: str) -> str:
     return typer.prompt("Your response")
 
 
-def _prompt_user_revise_idea(role_name: str, concerns: list[str]) -> str:
-    console.print(f"\n[red]{role_name} blocked your plan. Concerns:[/red]")
-    for concern in concerns:
-        console.print(f"  • {concern}")
+def _write_idea_template(path: Path) -> None:
+    env = Environment(loader=PackageLoader("speclearn", "templates"), autoescape=False)
+    template = env.get_template("idea.md.j2")
+    path.write_text(template.render())
+
+
+def _prompt_user_revise_idea(role_name: str, concerns: list[str], summary: str = "") -> str:
+    console.print(f"\n[red]{role_name} blocked your plan.[/red]")
+    if concerns:
+        for concern in concerns:
+            console.print(f"  • {concern}")
+    elif summary:
+        console.print(summary[:600])
     console.print("Please revise your idea to address these concerns.")
     return typer.prompt("Revised idea")
 
@@ -87,13 +97,24 @@ def plan(
         intent_table.add_row(key, intent_name, desc)
     console.print(intent_table)
 
+    state_for_intent = load_state(state_path)
+    saved_intent: IntentType | None = (
+        state_for_intent.guard_intent  # type: ignore[assignment]
+        if state_for_intent.guard_intent
+        else None
+    )
+
     intent_value: str | None = None
-    while intent_value is None:
-        choice = typer.prompt("\nChoose [1-4]").strip()
-        if choice in INTENT_CHOICES:
-            intent_value = INTENT_CHOICES[choice][0]
-        else:
-            typer.echo(f"Invalid choice: {choice}. Please enter 1, 2, 3, or 4.")
+    if saved_intent:
+        intent_value = saved_intent
+        console.print(f"\n[blue]Using intent from guard: {intent_value}[/blue]")
+    else:
+        while intent_value is None:
+            choice = typer.prompt("\nChoose [1-4]").strip()
+            if choice in INTENT_CHOICES:
+                intent_value = INTENT_CHOICES[choice][0]
+            else:
+                typer.echo(f"Invalid choice: {choice}. Please enter 1, 2, 3, or 4.")
 
     guard_level = check_guard_status(state_path, intent_value)  # type: ignore[arg-type]
     if guard_level != "none":
@@ -114,8 +135,11 @@ def plan(
 
     idea_path = speclearn_dir / "idea.md"
     if not idea_path.exists():
-        console.print("[blue]Next: create .speclearn/idea.md then run speclearn plan again.[/blue]")
-        return
+        _write_idea_template(idea_path)
+        console.print(
+            "[green]Created .speclearn/idea.md[/green] — fill it in and run speclearn plan again."
+        )
+        raise typer.Exit(0)
 
     idea_text = idea_path.read_text()
     if not idea_text.strip():
@@ -142,7 +166,7 @@ def plan(
                 response = _prompt_user_response(role.name)
                 idea_text = idea_text + f"\n\n## Response to {role.name}\n{response}"
             elif result.verdict == "blocked":
-                response = _prompt_user_revise_idea(role.name, result.concerns)
+                response = _prompt_user_revise_idea(role.name, result.concerns, result.summary)
                 idea_text = idea_text + f"\n\n## Revised idea after {role.name}\n{response}"
 
     save_role_results(previous_results, speclearn_dir / "plan" / "role_results.json")

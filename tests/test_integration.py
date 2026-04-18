@@ -46,7 +46,7 @@ def test_full_guard_creates_settings_json(project_dir: Path) -> None:
     runner.invoke(
         app,
         ["guard", "--project-dir", str(project_dir)],
-        input="\n".join(["c", "c", "c", "c", "c", ""]),
+        input="\n".join(["4", "c", "c", "c", "c", "c", ""]),
     )
     settings_path = project_dir / ".claude" / "settings.json"
     assert settings_path.exists()
@@ -58,7 +58,7 @@ def test_guard_settings_json_is_valid_json(project_dir: Path) -> None:
     runner.invoke(
         app,
         ["guard", "--project-dir", str(project_dir)],
-        input="c\nc\nc\nc\nc\n",
+        input="4\nc\nc\nc\nc\nc\n",
     )
     content = (project_dir / ".claude" / "settings.json").read_text()
     data = json.loads(content)
@@ -69,7 +69,7 @@ def test_plan_creates_config_yml(project_dir: Path, mock_provider: MagicMock) ->
     runner.invoke(
         app,
         ["guard", "--project-dir", str(project_dir)],
-        input="c\nc\nc\nc\nc\n",
+        input="4\nc\nc\nc\nc\nc\n",
     )
     with patch("speclearn.commands.plan.get_provider", return_value=mock_provider):
         runner.invoke(
@@ -84,7 +84,7 @@ def test_plan_saves_role_results_json(project_dir: Path, mock_provider: MagicMoc
     runner.invoke(
         app,
         ["guard", "--project-dir", str(project_dir)],
-        input="c\nc\nc\nc\nc\n",
+        input="4\nc\nc\nc\nc\nc\n",
     )
     with patch("speclearn.commands.plan.get_provider", return_value=mock_provider):
         runner.invoke(
@@ -110,7 +110,7 @@ def test_full_flow_creates_all_spec_files(
     runner.invoke(
         app,
         ["guard", "--project-dir", str(project_dir)],
-        input="c\nc\nc\nc\nc\n",
+        input="4\nc\nc\nc\nc\nc\n",
     )
     with patch("speclearn.commands.plan.get_provider", return_value=mock_provider):
         runner.invoke(
@@ -138,7 +138,7 @@ def test_state_json_correct_after_full_flow(
     runner.invoke(
         app,
         ["guard", "--project-dir", str(project_dir)],
-        input="c\nc\nc\nc\nc\n",
+        input="4\nc\nc\nc\nc\nc\n",
     )
     with patch("speclearn.commands.plan.get_provider", return_value=mock_provider):
         runner.invoke(

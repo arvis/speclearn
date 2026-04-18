@@ -8,6 +8,7 @@ class SpeclearnState:
     current_phase: int = 0
     completed_phases: list[int] = field(default_factory=lambda: [])
     guard_completed: bool = False
+    guard_intent: str = ""
     plan_cleared: bool = False
     token_usage: dict[str, int] = field(default_factory=lambda: {})
 
@@ -29,6 +30,7 @@ def load_state(path: Path) -> SpeclearnState:
         current_phase=int(data.get("current_phase", 0)),  # type: ignore[arg-type]
         completed_phases=list(data.get("completed_phases", [])),  # type: ignore[arg-type]
         guard_completed=bool(data.get("guard_completed", False)),
+        guard_intent=str(data.get("guard_intent", "")),
         plan_cleared=bool(data.get("plan_cleared", False)),
         token_usage=dict(data.get("token_usage", {})),  # type: ignore[arg-type]
     )

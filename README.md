@@ -20,6 +20,8 @@ Using speclearn, you will learn to:
 
 6. **Context window hygiene** — when to start a fresh session, how to re-anchor Claude after it drifts, and why a short CLAUDE.md at the start of every session is worth more than 50 messages of correction mid-session.
 
+7. **Minimise token spend** — how to write a tight `idea.md` that gives Claude exactly what it needs and nothing more. Verbose specs cost more and produce worse output. speclearn teaches prompt discipline alongside coding discipline.
+
 ---
 
 ## Why this exists — the horror stories
@@ -39,15 +41,17 @@ Each of these was preventable. speclearn generates the gates that prevent them.
 Requires [uv](https://docs.astral.sh/uv/getting-started/installation/) and an Anthropic API key.
 
 ```bash
+# Clone and set up
+git clone https://github.com/viestards/speclearn
+cd speclearn
+uv sync
+
 export ANTHROPIC_API_KEY=your-key-here
 
-# Install (uv recommended)
-uv tool install speclearn
-
 # In your project directory:
-speclearn guard    # Set agent boundaries — 5 minutes, prevents the horror stories
-speclearn plan     # Plan your project with 5 reviewer roles
-speclearn init     # Generate your spec files
+uv run speclearn guard    # Set agent boundaries — 5 minutes, prevents the horror stories
+uv run speclearn plan     # Plan your project with 5 reviewer roles
+uv run speclearn init     # Generate your spec files
 ```
 
 After `speclearn init`, read `.speclearn/phases/phase_1.md` before opening your first Claude Code session.
@@ -67,7 +71,7 @@ speclearn plan  --provider  [claude]   LLM provider
                 --stack     [fastapi]  Technology stack
 
 speclearn init  --learn                Generate LEARN.md per phase
-                --lean                 Minimal token mode
+                --lean                 Minimal token mode — shorter prompts, lower cost
 ```
 
 ---

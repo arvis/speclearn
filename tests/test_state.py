@@ -50,6 +50,19 @@ def test_is_guard_complete_true_after_save(tmp_path: Path) -> None:
     assert is_guard_complete(path) is True
 
 
+def test_guard_intent_roundtrip(tmp_path: Path) -> None:
+    state = SpeclearnState(guard_completed=True, guard_intent="product")
+    path = tmp_path / "state.json"
+    save_state(state, path)
+    loaded = load_state(path)
+    assert loaded.guard_intent == "product"
+
+
+def test_guard_intent_defaults_to_empty_string(tmp_path: Path) -> None:
+    state = load_state(tmp_path / "missing.json")
+    assert state.guard_intent == ""
+
+
 def test_token_usage_roundtrip(tmp_path: Path) -> None:
     state = SpeclearnState(token_usage={"plan": 1200, "init": 4500})
     path = tmp_path / "state.json"

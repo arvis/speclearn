@@ -40,6 +40,20 @@ def test_generate_phases_no_llm_call() -> None:
     provider.generate.assert_not_called()
 
 
+def test_generate_phases_includes_project_context_from_plan() -> None:
+    plan_text = "## Phase Breakdown\n\n### Phase 1 — Models\nCreate Book and Author models."
+    stack = FastAPIStack()
+    phases = generate_phases(plan_text, stack)
+    assert "Project context" in phases[0]
+    assert "Book" in phases[0] or "Phase 1" in phases[0]
+
+
+def test_generate_phases_no_context_section_when_plan_has_none() -> None:
+    stack = FastAPIStack()
+    phases = generate_phases("# Generic plan with no phase references.", stack)
+    assert "Project context" not in phases[0]
+
+
 def test_generate_plan_calls_provider() -> None:
     stack = FastAPIStack()
     provider = make_mock_provider("# Generated PLAN")
