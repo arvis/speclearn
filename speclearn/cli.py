@@ -1,6 +1,7 @@
 import typer
 
 from speclearn.commands.guard import guard
+from speclearn.commands.init import init
 from speclearn.commands.plan import plan
 
 app = typer.Typer(
@@ -11,6 +12,7 @@ app = typer.Typer(
 
 app.command("guard")(guard)
 app.command("plan")(plan)
+app.command("init")(init)
 
 
 @app.callback(invoke_without_command=True)
