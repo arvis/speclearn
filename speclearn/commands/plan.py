@@ -4,9 +4,11 @@ from dataclasses import asdict
 from pathlib import Path
 
 import typer
+from rich.table import Table
 
 from speclearn.commands.guard import check_guard_status, show_guard_warning
 from speclearn.config import SpeclearnConfig, config_exists, save_config
+from speclearn.output import console, print_role_result
 from speclearn.roles.architect import ArchitectRole
 from speclearn.roles.base import BaseRole, RoleResult
 from speclearn.roles.devil import DevilRole
@@ -38,26 +40,19 @@ def save_role_results(results: list[RoleResult], path: Path) -> None:
 
 
 def _display_role_result(result: RoleResult) -> None:
-    verdict_symbol = {"cleared": "✓", "challenged": "⚠", "blocked": "⛔"}.get(result.verdict, "?")
-    typer.echo(f"\n[{result.role_name}] {verdict_symbol} {result.verdict.upper()}")
-    if result.summary:
-        typer.echo(result.summary)
-    if result.concerns:
-        typer.echo("Concerns:")
-        for concern in result.concerns:
-            typer.echo(f"  • {concern}")
+    print_role_result(result)
 
 
 def _prompt_user_response(role_name: str) -> str:
-    typer.echo(f"\n{role_name} has challenges. Please respond:")
+    console.print(f"\n[yellow]{role_name} has challenges. Please respond:[/yellow]")
     return typer.prompt("Your response")
 
 
 def _prompt_user_revise_idea(role_name: str, concerns: list[str]) -> str:
-    typer.echo(f"\n{role_name} blocked your plan. Concerns:")
+    console.print(f"\n[red]{role_name} blocked your plan. Concerns:[/red]")
     for concern in concerns:
-        typer.echo(f"  • {concern}")
-    typer.echo("Please revise your idea to address these concerns.")
+        console.print(f"  • {concern}")
+    console.print("Please revise your idea to address these concerns.")
     return typer.prompt("Revised idea")
 
 
@@ -70,14 +65,20 @@ def plan(
     state_path = speclearn_dir / "state.json"
 
     if config_exists(speclearn_dir / "config.yml") and is_plan_cleared(state_path):
-        typer.echo("⚠ A cleared plan already exists. Running plan again will override it.")
+        console.print(
+            "[yellow]A cleared plan already exists. Running plan again will override it.[/yellow]"
+        )
         confirm = typer.prompt("Continue? [Y/N]").strip().upper()
         if confirm != "Y":
             raise typer.Exit(0)
 
-    typer.echo("\nWhat is the intent of this project?\n")
-    for key, (_, desc) in INTENT_CHOICES.items():
-        typer.echo(f"  {key}. {desc}")
+    intent_table = Table(title="Project intent", show_header=True, header_style="bold blue")
+    intent_table.add_column("#", style="bold")
+    intent_table.add_column("Intent")
+    intent_table.add_column("Description")
+    for key, (intent_name, desc) in INTENT_CHOICES.items():
+        intent_table.add_row(key, intent_name, desc)
+    console.print(intent_table)
 
     intent_value: str | None = None
     while intent_value is None:
@@ -102,16 +103,18 @@ def plan(
         intent=intent_value,  # type: ignore[arg-type]
     )
     save_config(config, speclearn_dir / "config.yml")
-    typer.echo(f"\n✓ Config saved. Intent: {intent_value}")
+    console.print(f"\n[green]Config saved. Intent: {intent_value}[/green]")
 
     idea_path = speclearn_dir / "idea.md"
     if not idea_path.exists():
-        typer.echo("Next: create .speclearn/idea.md then run speclearn plan again.")
+        console.print("[blue]Next: create .speclearn/idea.md then run speclearn plan again.[/blue]")
         return
 
     idea_text = idea_path.read_text()
     if not idea_text.strip():
-        typer.echo("Error: .speclearn/idea.md is empty. Fill it in before running plan.")
+        console.print(
+            "[red]Error: .speclearn/idea.md is empty. Fill it in before running plan.[/red]"
+        )
         raise typer.Exit(1)
 
     roles = ROLE_MATRIX.get(intent_value, [])
@@ -146,4 +149,4 @@ def plan(
     state.plan_cleared = True
     save_state(state, state_path)
 
-    typer.echo("\n✓ Plan cleared. Run `speclearn init` to generate your spec.")
+    console.print("\n[green]Plan cleared. Run `speclearn init` to generate your spec.[/green]")

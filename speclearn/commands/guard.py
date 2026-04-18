@@ -2,9 +2,11 @@ from pathlib import Path
 from typing import Literal
 
 import typer
+from rich.panel import Panel
 
 from speclearn.config import IntentType
 from speclearn.guards.wizard import run_guard_wizard
+from speclearn.output import console
 from speclearn.state import is_guard_complete, load_state, save_state
 
 WarningLevel = Literal["none", "soft", "hard"]
@@ -52,10 +54,22 @@ def show_guard_warning(level: WarningLevel, intent: IntentType) -> bool:  # noqa
     if level == "none":
         return True
     if level == "hard":
-        typer.echo(_HARD_WARNING)
+        console.print(
+            Panel(
+                f"[red]{_HARD_WARNING}[/red]",
+                title="[bold red]⛔ Guard not run[/bold red]",
+                border_style="bold red",
+            )
+        )
         response = input("Your input: ")
         return response == HARD_CONFIRM_PHRASE
-    typer.echo(_SOFT_WARNING)
+    console.print(
+        Panel(
+            f"[yellow]{_SOFT_WARNING}[/yellow]",
+            title="[bold yellow]⚠ Guard not run[/bold yellow]",
+            border_style="yellow",
+        )
+    )
     response = input("Your input: ")
     return response == SOFT_CONFIRM_PHRASE
 
@@ -67,16 +81,22 @@ def guard(
     state_path = spec_dir / "state.json"
 
     if is_guard_complete(state_path):
-        typer.echo("⚠ Guard has already been run for this project.")
+        console.print("[yellow]Guard has already been run for this project.[/yellow]")
         confirm = typer.prompt("Reset and run again? [y/N]").strip().lower()
         if confirm != "y":
             raise typer.Exit(0)
 
     settings_path = run_guard_wizard("product", project_dir)
-    typer.echo(f"✓ Settings written to {settings_path}")
+    console.print(f"[green]Settings written to {settings_path}[/green]")
 
     spec_dir.mkdir(parents=True, exist_ok=True)
     state = load_state(state_path)
     state.guard_completed = True
     save_state(state, state_path)
-    typer.echo("✓ Guard complete.")
+    console.print(
+        Panel(
+            "[green]Guard complete.[/green]",
+            title="[bold]speclearn guard[/bold]",
+            border_style="green",
+        )
+    )
