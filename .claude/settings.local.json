@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import zipfile; z = zipfile.ZipFile\\('files.zip'\\); print\\('\\\\n'.join\\(z.namelist\\(\\)\\)\\)\")"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\viest\\.claude\\projects\\c--Users-viest-Documents-src-speclearn\\memory"
+    ]
+  }
+}
