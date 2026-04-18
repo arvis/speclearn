@@ -9,6 +9,7 @@ from rich.table import Table
 from speclearn.commands.guard import check_guard_status, show_guard_warning
 from speclearn.config import SpeclearnConfig, config_exists, save_config
 from speclearn.output import console, print_role_result
+from speclearn.providers.base import BaseProvider
 from speclearn.roles.architect import ArchitectRole
 from speclearn.roles.base import BaseRole, RoleResult
 from speclearn.roles.devil import DevilRole
@@ -33,6 +34,12 @@ ROLE_MATRIX: dict[str, list[type[BaseRole]]] = {
     "learning": [ArchitectRole, SecurityRole],
     "fun": [ArchitectRole],
 }
+
+
+def get_provider() -> BaseProvider:
+    from speclearn.providers.claude import ClaudeProvider
+
+    return ClaudeProvider()
 
 
 def save_role_results(results: list[RoleResult], path: Path) -> None:
@@ -120,9 +127,7 @@ def plan(
     roles = ROLE_MATRIX.get(intent_value, [])
     previous_results: list[RoleResult] = []
 
-    from speclearn.providers.claude import ClaudeProvider
-
-    llm_provider = ClaudeProvider()
+    llm_provider = get_provider()
 
     for RoleClass in roles:
         role = RoleClass()
