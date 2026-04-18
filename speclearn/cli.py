@@ -1,6 +1,7 @@
 import typer
 
 from speclearn.commands.guard import guard
+from speclearn.commands.plan import plan
 
 app = typer.Typer(
     name="speclearn",
@@ -9,6 +10,7 @@ app = typer.Typer(
 
 
 app.command("guard")(guard)
+app.command("plan")(plan)
 
 
 @app.callback(invoke_without_command=True)
