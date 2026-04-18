@@ -29,9 +29,7 @@ def load_idea(path: Path) -> str:
 
 def generate_idea_template(path: Path) -> None:
     if path.exists():
-        raise IdeaError(
-            f"File already exists: {path}. Delete it first if you want to regenerate."
-        )
+        raise IdeaError(f"File already exists: {path}. Delete it first if you want to regenerate.")
     env = Environment(loader=PackageLoader("speclearn", "templates"), autoescape=False)
     template = env.get_template("idea.md.j2")
     path.write_text(template.render())

@@ -35,41 +35,48 @@ def test_none_returned_for_any_intent_when_guard_complete(tmp_path: Path) -> Non
 
 def test_hard_warning_exact_phrase_returns_true(monkeypatch: object) -> None:
     import builtins
+
     monkeypatch.setattr(builtins, "input", lambda _: "I UNDERSTAND THE RISKS")  # type: ignore[attr-defined]
     assert show_guard_warning("hard", "product") is True
 
 
 def test_hard_warning_wrong_phrase_returns_false(monkeypatch: object) -> None:
     import builtins
+
     monkeypatch.setattr(builtins, "input", lambda _: "yes")  # type: ignore[attr-defined]
     assert show_guard_warning("hard", "product") is False
 
 
 def test_hard_warning_lowercase_returns_false(monkeypatch: object) -> None:
     import builtins
+
     monkeypatch.setattr(builtins, "input", lambda _: "i understand the risks")  # type: ignore[attr-defined]
     assert show_guard_warning("hard", "product") is False
 
 
 def test_hard_warning_with_extra_space_returns_false(monkeypatch: object) -> None:
     import builtins
+
     monkeypatch.setattr(builtins, "input", lambda _: " I UNDERSTAND THE RISKS")  # type: ignore[attr-defined]
     assert show_guard_warning("hard", "product") is False
 
 
 def test_soft_warning_accept_returns_true(monkeypatch: object) -> None:
     import builtins
+
     monkeypatch.setattr(builtins, "input", lambda _: "ACCEPT")  # type: ignore[attr-defined]
     assert show_guard_warning("soft", "learning") is True
 
 
 def test_soft_warning_wrong_input_returns_false(monkeypatch: object) -> None:
     import builtins
+
     monkeypatch.setattr(builtins, "input", lambda _: "ok")  # type: ignore[attr-defined]
     assert show_guard_warning("soft", "fun") is False
 
 
 def test_soft_warning_lowercase_accept_returns_false(monkeypatch: object) -> None:
     import builtins
+
     monkeypatch.setattr(builtins, "input", lambda _: "accept")  # type: ignore[attr-defined]
     assert show_guard_warning("soft", "fun") is False

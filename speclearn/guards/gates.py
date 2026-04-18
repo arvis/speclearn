@@ -12,6 +12,7 @@ class PermissionsDict(TypedDict):
 class SettingsJson(TypedDict):
     permissions: PermissionsDict
 
+
 SafetyLevel = Literal["strict", "moderate", "minimal"]
 
 

@@ -52,6 +52,7 @@ uv run speclearn init
 | **Tests first, unhappy path first** | speclearn teaches this discipline — it must demonstrate it |
 | **Never `--no-verify` on git commits** | bypassing hooks is what we warn users never to do |
 | **Never `git push --force`** | covered by guard; we must not violate our own gates |
+| **Commit after every phase** — one commit per completed phase, using `feat(pN/scope): ...` | phases are the atomic unit of progress; uncommitted work is invisible work |
 
 ---
 
@@ -159,10 +160,12 @@ Development specs live in `docs/specs/`.
 ## Commit conventions
 
 ```
-type(scope): description
+type(pN/scope): description
 ```
 
 Types: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`
 Scopes: `guard`, `plan`, `init`, `next`, `context`, `check`, `stack`, `provider`, `scaffold`
 
-Example: `feat(guard): add Gate 5 commit safety check`
+`N` is the phase number. Cross-phase or scaffold commits may omit the phase prefix.
+
+Example: `feat(p6/provider): add Claude API client with httpx`
